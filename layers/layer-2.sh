@@ -86,11 +86,25 @@ ensure_github_ssh() {
         return
     fi
 
+    local script_repo
+    script_repo="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
     if [[ -d "$ENV_CLONE/.git" ]]; then
         local remote_url
         remote_url="$(git -C "$ENV_CLONE" remote get-url origin 2>/dev/null || true)"
-        if [[ "$remote_url" =~ ^https:// ]]; then
+        if [[ "$remote_url" = https://* || "$remote_url" = https:* ]]; then
             log "Existing checkout uses HTTPS; skipping GitHub SSH check"
+            USE_HTTPS=1
+            ENV_REPO="https://github.com/kusimari/env.git"
+            return
+        fi
+    elif [[ -d "$script_repo/.git" ]]; then
+        local remote_url
+        remote_url="$(git -C "$script_repo" remote get-url origin 2>/dev/null || true)"
+        if [[ "$remote_url" = https://* || "$remote_url" = https:* ]]; then
+            log "Current checkout ($script_repo) uses HTTPS; skipping GitHub SSH check"
+            ENV_CLONE="$script_repo"
+            USE_HTTPS=1
+            ENV_REPO="https://github.com/kusimari/env.git"
             return
         fi
     fi
@@ -102,6 +116,14 @@ ensure_github_ssh() {
     fi
 
     warn "GitHub SSH not reachable"
+    # If the public HTTPS endpoint is reachable, fall back to HTTPS seamlessly
+    # rather than forcing SSH key setup (ideal for read-only / family machines).
+    if git ls-remote "https://github.com/kusimari/env.git" HEAD >/dev/null 2>&1; then
+        log "Public env repo reachable via HTTPS; falling back to HTTPS (no SSH required)"
+        USE_HTTPS=1
+        ENV_REPO="https://github.com/kusimari/env.git"
+        return
+    fi
     if (( DRY_RUN )); then
         log "Dry-run: would generate SSH key and prompt for GitHub registration"
         return

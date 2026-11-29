@@ -270,14 +270,18 @@ for n in "${SELECTED[@]}"; do
         continue
     fi
     banner "LAYER $n — ${LAYER_PURPOSE[$n]}$( (( DRY_RUN )) && echo ' (dry-run)')"
+    layer_args=()
+    if [[ "$n" -eq 2 && "$ENVKIND" == "golchumac" ]]; then
+        layer_args+=(--https)
+    fi
     if (( DRY_RUN )); then
         # Forward --dry-run only to layers that honor it; for the rest
         # (L3 nix switch), announce — never run them for real under a
         # dry-run. Announced ≠ skipped (the layer resolved fine; we
         # just won't exercise it in preview).
         if [[ "${LAYER_DRYRUN[$n]}" == 1 ]]; then
-            log "$script --dry-run"
-            if "$script" --dry-run; then RAN+=("$n"); else
+            log "$script ${layer_args[*]:-} --dry-run"
+            if "$script" "${layer_args[@]}" --dry-run; then RAN+=("$n"); else
                 rc=$?; warn "L$n dry-run reported an error (exit $rc)."
                 FAILED_LAYERS+=("$n"); break
             fi
@@ -286,8 +290,8 @@ for n in "${SELECTED[@]}"; do
             ANNOUNCED+=("$n")
         fi
     else
-        log "$script"
-        if "$script"; then RAN+=("$n"); else
+        log "$script ${layer_args[*]:-}"
+        if "$script" "${layer_args[@]}"; then RAN+=("$n"); else
             rc=$?
             warn "L$n failed (exit $rc). Stopping — later layers depend on it."
             FAILED_LAYERS+=("$n"); break
