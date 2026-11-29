@@ -7,7 +7,9 @@ Step-by-step instructions to bootstrap the minimal personal macOS environment on
 ## Prerequisites
 
 1. Mac is powered on and set up with your daughter's local macOS user account.
-2. Log in with her user account.
+2. **Administrator Privileges:** Her account must have administrator privileges so Homebrew and the Nix daemon can install system directories (`/opt/homebrew` and `/nix`).
+   - If created as a "Standard" user, go to **System Settings → Users & Groups**, click the **(i)** info icon next to her account, and turn on **"Allow this user to administer this computer"**.
+   - Have her log out and log back in.
 3. Open **Terminal** (from Applications → Utilities → Terminal or via Spotlight).
 
 ---

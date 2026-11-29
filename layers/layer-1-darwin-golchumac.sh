@@ -37,6 +37,31 @@ require_darwin() {
     [[ "$(uname -s)" = "Darwin" ]] || die "Not macOS (uname='$(uname -s)')"
 }
 
+ensure_sudo() {
+    log "Checking administrator (sudo) privileges..."
+    if (( DRY_RUN )); then
+        log "dry-run: verify sudo access"
+        return
+    fi
+    # shellcheck disable=SC2024
+    if ! sudo -v </dev/tty 2>/dev/null; then
+        cat >&2 <<EOF
+ERROR: User '$(whoami)' does not have administrator (sudo) access on this Mac.
+
+Nix and Homebrew both require administrator rights to install system daemons
+and create system directories (/nix and /opt/homebrew).
+
+To grant administrator access:
+  1. Open System Settings -> Users & Groups on this Mac.
+  2. Click the (i) info icon next to your daughter's account ($(whoami)).
+  3. Turn ON "Allow this user to administer this computer".
+  4. Have her log out and log back in, then re-run this script.
+EOF
+        exit 1
+    fi
+    log "Administrator access confirmed."
+}
+
 ensure_xcode_tools() {
     if command -v xcode-select >/dev/null 2>&1 && xcode-select -p >/dev/null 2>&1; then
         log "Xcode Command Line Tools present"
@@ -60,12 +85,12 @@ ensure_homebrew() {
         log "Homebrew present in filesystem"
         return
     fi
-    log "Installing Homebrew (non-interactive)..."
+    log "Installing Homebrew..."
     if (( DRY_RUN )); then
         printf 'dry-run: /bin/bash -c curl Homebrew install.sh\n'
         return
     fi
-    NONINTERACTIVE=1 /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
+    /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)" </dev/tty
 }
 
 ensure_nix() {
@@ -78,13 +103,17 @@ ensure_nix() {
         printf 'dry-run: curl … | sh -s -- install --no-confirm\n'
         return
     fi
+    local tmp_nix
+    tmp_nix="$(mktemp -t nix-install.XXXXXX)"
     curl --proto '=https' --tlsv1.2 -sSf -L \
-        https://install.determinate.systems/nix \
-        | sh -s -- install --no-confirm
+        https://install.determinate.systems/nix -o "$tmp_nix"
+    sh "$tmp_nix" install --no-confirm </dev/tty
+    rm -f "$tmp_nix"
 }
 
 log "Layer 1 (darwin-golchumac): Host Genesis$( (( DRY_RUN )) && echo ' (dry-run)')"
 require_darwin
+ensure_sudo
 ensure_xcode_tools
 ensure_homebrew
 ensure_nix
