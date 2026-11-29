@@ -14,38 +14,45 @@ Step-by-step instructions to bootstrap the minimal personal macOS environment on
 
 ---
 
-## Step 1: Layer 1 — Host Genesis
+## Quick Start: All Layers in One Run
 
-Installs Xcode Command Line Tools, Homebrew (for GUI apps), and the Determinate Nix installer.
+Once her account is an Administrator, you can run all layers (L1, L2, and L3) from start to finish using `layer-run`:
 
-Run in Terminal:
+### 1. Clone the `env` repo:
 ```bash
-curl -fsSL https://raw.githubusercontent.com/kusimari/env/main/layers/layer-1-darwin-golchumac.sh | bash
+git clone -b feat/darwin-daughter-env https://github.com/kusimari/env.git ~/env-workplace/env
+```
+*(If macOS displays a popup asking to install developer tools, click **Install**, wait for it to finish, then re-run the command above).*
+
+### 2. Run `layer-run`:
+```bash
+cd ~/env-workplace/env
+./layer-run --target darwin-golchumac
 ```
 
-> **Note:**
-> - If prompted by macOS to install Xcode Command Line Tools, click **Install** and let it finish, then re-run the command above.
-> - When Homebrew and Nix prompt for your macOS password / sudo, enter her account password.
-> - After Nix finishes installing, close Terminal and open a fresh Terminal window so the Nix daemon is active on PATH.
+**That is all!** `layer-run` will automatically:
+1. **Layer 1 (Host Genesis):** Installs Homebrew (GUI casks) and Determinate Nix. Enter her macOS password when prompted for sudo.
+2. **Layer 2 (Repo Genesis):** Verifies the HTTPS repo clone.
+3. **Layer 3 (Environment Setup):** Builds with `nix-darwin` and activates Chrome, VS Code, Raycast, Alacritty, and Antigravity CLI.
+4. **Layers 4–6:** Automatically skips enterprise/stores/tools layers.
 
 ---
 
-## Step 2: Layer 2 — Env Repo Genesis
+## Alternative: Step-by-Step via Curl
 
-Clones the public `env` repository to `~/env-workplace/env` via HTTPS (no GitHub SSH keys required):
+If you prefer running the layers individually via `curl`:
 
+### Step 1: Layer 1 — Host Genesis
 ```bash
-curl -fsSL https://raw.githubusercontent.com/kusimari/env/main/layers/layer-2.sh | bash -s -- --https
+curl -fsSL https://raw.githubusercontent.com/kusimari/env/feat/darwin-daughter-env/layers/layer-1-darwin-golchumac.sh | bash
 ```
 
-*(If testing prior to PR merge into `main`, pass `--env-branch feat/darwin-daughter-env`)*.
+### Step 2: Layer 2 — Env Repo Genesis
+```bash
+curl -fsSL https://raw.githubusercontent.com/kusimari/env/feat/darwin-daughter-env/layers/layer-2.sh | bash -s -- --https --env-branch feat/darwin-daughter-env
+```
 
----
-
-## Step 3: Run `layer-run` (Build & Activate)
-
-Run the single environment driver:
-
+### Step 3: Layer 3 — Environment Activation
 ```bash
 cd ~/env-workplace/env
 ./layer-run --target darwin-golchumac
