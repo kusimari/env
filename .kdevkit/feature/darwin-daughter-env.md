@@ -11,13 +11,14 @@ Add a new minimal macOS environment kind `golchumac` and machine target `darwin-
 
 ## Handoff
 
-- **Stage:** planning
-- **Ready for:** Planning Review Gate update (commit and PR update)
+- **Stage:** dev
+- **Ready for:** implementation of darwin-golchumac target, layers, home.nix guards, and bootstrap guide
 - **Carry forward:** Target is `darwin-golchumac` (platform `darwin`, envKind `golchumac`, machine hostname `golchumac`). GUI apps (Chrome, VS Code, Raycast) are declared via `homebrew.casks` in `envKinds/golchumac/darwin.nix` with `cleanup = "none"`, so App Store apps and manual installs are never wiped. Nix manages `alacritty` and `google-antigravity-cli`. Developer appliances (Emacs, Tmux, GitTree, SSH keys, L5/L6) are excluded for `golchumac`.
 - **Deliberately left:** Heavy developer tools, personal dotfiles, and automated App Store management omitted by design.
 
 ### Crossings
 - planning → planning · INITIAL
+- planning → dev
 
 ## Requirements
 
@@ -39,6 +40,7 @@ Add a new minimal macOS environment kind `golchumac` and machine target `darwin-
   - No personal SSH setup or key requirements (no SSH keys needed to sync/run)
   - No L5 stores (`~/dabba`) or L6 tool workspaces (`~/tool-workplace`)
 - [ ] App Store apps installed by the user remain completely unmanaged and preserved (`homebrew.onActivation.cleanup = "none"`).
+- [ ] A clear step-by-step bootstrap guide is provided to run scripts from a fresh machine setup to full activation.
 
 ### Host & Layer Management
 - [ ] Layer 1 (`layers/layer-1-darwin-golchumac.sh`): Native macOS prep that verifies macOS, checks Command Line Tools / curl / git, installs Homebrew if missing, and installs Nix via Determinate Systems installer if missing.
@@ -105,6 +107,7 @@ The existing `env` repo supports `mane` (home Ubuntu desktop, hostname `kusibant
 - [ ] Update `layers/layer-2.sh` to allow HTTPS clone / skip SSH requirement when SSH is unreachable or not configured
 - [ ] Register `darwin-golchumac` in `layer-run` `SUPPORTED_TARGETS`
 - [ ] Update `setup-manual-notes.md` with instructions for Google Family `agy` authentication
+- [ ] Provide step-by-step bootstrap guide for the daughter's MacBook Air
 - [ ] Run Test Gate checks (`nix flake check`, `bash -n`, `shellcheck`, `test-flake.sh`, `layer-run --dry-run`)
 
 ## Session Log
@@ -112,6 +115,7 @@ The existing `env` repo supports `mane` (home Ubuntu desktop, hostname `kusibant
 - 2026-11-28: Initial feature planning and grounding pass. Created branch `feat/darwin-daughter-env`.
 - 2026-11-28: Clarified requirements with user: target is `darwin-golchumac` (hostname `golchumac`), minimal shell with Alacritty, no SSH keys needed.
 - 2026-11-28: Settled app management strategy: GUI apps (Chrome, VS Code, Raycast) managed via `nix-darwin` Homebrew casks with `cleanup = "none"`, Nix manages system, Alacritty, and Antigravity CLI. Documented easy migration path from Homebrew to Nix.
+- 2026-11-28: Consolidated spec and crossed boundary to dev loop.
 
 ## Decision Log
 
