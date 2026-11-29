@@ -234,11 +234,31 @@ resolve_layer() {
     return 0
 }
 
+# Ensure newly installed binaries (e.g. Nix or Homebrew from L1) are in PATH
+# for subsequent layers without requiring a fresh shell session.
+prime_path() {
+    local dirs=(
+        "/nix/var/nix/profiles/default/bin"
+        "/run/current-system/sw/bin"
+        "/etc/profiles/per-user/$(whoami)/bin"
+        "$HOME/.nix-profile/bin"
+        "/opt/homebrew/bin"
+        "/usr/local/bin"
+    )
+    for d in "${dirs[@]}"; do
+        if [[ -d "$d" && ":$PATH:" != *":$d:"* ]]; then
+            PATH="$d:$PATH"
+        fi
+    done
+    export PATH
+}
+
 # ── Execute ─────────────────────────────────────────────────────────
 log "layer-run: target=$TARGET envKind=$ENVKIND repo=${REPO:-<none>} layers=${SELECTED[*]}$( (( DRY_RUN )) && echo ' (dry-run)')"
 
 RAN=() SKIPPED=() ANNOUNCED=() FAILED_LAYERS=()
 for n in "${SELECTED[@]}"; do
+    prime_path
     resolve_layer "$n"
     script="$RESOLVED"
     if [[ -z "$script" ]]; then

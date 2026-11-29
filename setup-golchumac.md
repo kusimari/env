@@ -42,48 +42,34 @@ curl -fsSL https://raw.githubusercontent.com/kusimari/env/main/layers/layer-2.sh
 
 ---
 
-## Step 3: Layer 3 — The Environment Setup
+## Step 3: Run `layer-run` (Build & Activate)
 
-Builds the environment with `nix-darwin` and activates it:
+Run the single environment driver:
 
-```bash
-cd ~/env-workplace/env
-bash layers/layer-3-darwin-golchumac.sh
-```
-
-Approve the `sudo` prompt (using Touch ID or password) when requested.
-
-### What Layer 3 completes:
-- Configures macOS hostname to `golchumac`.
-- Installs GUI apps into `/Applications/`:
-  - **Google Chrome**
-  - **Visual Studio Code**
-  - **Raycast**
-- Configures terminal and shell:
-  - **Alacritty**
-  - **Zsh** with minimal completions
-- Installs CLI tools via Nix:
-  - **Google Antigravity CLI** (`agy`)
-  - `git`, `tree`, `htop`, `ripgrep`, `fd`, `jq`
-- Excludes personal appliances (no Emacs, no Tmux, no GitTree, no custom SSH keys).
-- Preserves all Mac App Store apps without deletion.
-
----
-
-## Or: Run Layers 1–3 in One Command via `layer-run`
-
-Once the repo is present at `~/env-workplace/env`:
 ```bash
 cd ~/env-workplace/env
 ./layer-run --target darwin-golchumac
 ```
-This runs L1, L2, and L3 in sequence and automatically skips unneeded L4–L6 layers.
+
+Approve the `sudo` prompt (using Touch ID or password) when requested.
+
+### What `layer-run` completes:
+- **Layer 1:** Verifies host prerequisites (Xcode tools, Homebrew, Determinate Nix).
+- **Layer 2:** Fetches updates to the `env` repo via HTTPS.
+- **Layer 3:** Builds with `nix-darwin` and activates:
+  - Sets macOS hostname to `golchumac`.
+  - Installs GUI apps: **Google Chrome**, **Visual Studio Code**, **Raycast**.
+  - Configures terminal and shell: **Alacritty**, **Zsh**.
+  - Installs CLI tools: **Google Antigravity CLI** (`agy`), `git`, `tree`, `htop`, `ripgrep`, `fd`, `jq`.
+  - Excludes personal appliances (no Emacs, no Tmux, no GitTree, no custom SSH keys).
+  - Preserves all Mac App Store apps without deletion (`cleanup = "none"`).
+- **Layers 4–6:** Automatically skipped (not needed for `golchumac`).
 
 ---
 
 ## Step 4: Google Family Antigravity Setup
 
-Once Layer 3 finishes:
+Once `layer-run` finishes:
 
 1. In Terminal or Alacritty, run:
    ```bash
@@ -99,9 +85,10 @@ Once Layer 3 finishes:
 
 ## Day-2 Updates
 
-To pull updates and re-apply changes in the future:
+To pull updates and re-apply changes in the future, simply run:
 
 ```bash
-git -C ~/env-workplace/env pull --ff-only
-bash ~/env-workplace/env/layers/layer-3-darwin-golchumac.sh
+~/env-workplace/env/layer-run --target darwin-golchumac
 ```
+
+`layer-run` will automatically pull latest changes via Layer 2, rebuild the system via Layer 3, and report status.

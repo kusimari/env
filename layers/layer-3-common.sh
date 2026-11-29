@@ -39,6 +39,14 @@ replace_placeholders() {
     fi
 }
 
+# Prime PATH with nix profile locations if present but not yet active in current shell
+for d in "/nix/var/nix/profiles/default/bin" "/run/current-system/sw/bin" "$HOME/.nix-profile/bin"; do
+    if [[ -d "$d" && ":$PATH:" != *":$d:"* ]]; then
+        PATH="$d:$PATH"
+    fi
+done
+export PATH
+
 echo "Replacing placeholders with actual values..."
 replace_placeholders "replace-user" "$USER_VALUE" "replace-hostname" "$HOSTNAME_VALUE"
 
