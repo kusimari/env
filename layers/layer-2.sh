@@ -65,7 +65,8 @@ while [[ $# -gt 0 ]]; do
     esac
 done
 
-if (( USE_HTTPS )); then
+if (( USE_HTTPS )) || [[ "${ENVKIND:-}" = "golchumac" ]]; then
+    USE_HTTPS=1
     ENV_REPO="https://github.com/kusimari/env.git"
 fi
 
