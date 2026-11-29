@@ -11,43 +11,41 @@ Add a new minimal macOS environment kind `golchumac` and machine target `darwin-
 
 ## Handoff
 
-- **Stage:** review
-- **Ready for:** human review and bootstrap verification on MacBook Air
-- **Carry forward:** Target is `darwin-golchumac` (platform `darwin`, envKind `golchumac`, hostname `golchumac`). Complete step-by-step bootstrap guide is in `setup-golchumac.md`. L1, L2 (HTTPS support), L3, and `layer-run` tested.
-- **Deliberately left:** Developer appliances (Emacs, Tmux, GitTree, SSH keys, L5/L6) excluded for `golchumac`.
+- **Stage:** closed
 
 ### Crossings
 - planning → planning · INITIAL
 - planning → dev
 - dev → review
+- review → closed
 
 ## Requirements
 
 ### Experience & Apps
-- [ ] User logs into MacBook Air with her own local macOS user account.
-- [ ] Environment target is `darwin-golchumac` with `envKind = "golchumac"` and hostname `golchumac`.
-- [ ] Declared GUI applications available in `/Applications/` (via `nix-darwin` Homebrew casks with auto-updates):
+- [x] User logs into MacBook Air with her own local macOS user account.
+- [x] Environment target is `darwin-golchumac` with `envKind = "golchumac"` and hostname `golchumac`.
+- [x] Declared GUI applications available in `/Applications/` (via `nix-darwin` Homebrew casks with auto-updates):
   - Google Chrome (`casks = [ "google-chrome" ]`)
   - Visual Studio Code (`casks = [ "visual-studio-code" ]`)
   - Raycast (`casks = [ "raycast" ]`)
-- [ ] Declared CLI & terminal tools managed via Nix:
+- [x] Declared CLI & terminal tools managed via Nix:
   - Alacritty terminal emulator (via `programs.alacritty`)
   - Google Antigravity CLI (`pkgs.google-antigravity-cli`, binary `agy`)
-- [ ] Google Antigravity CLI is ready for Google Family authentication (`agy auth login` using her Google Family account).
-- [ ] No personal workstation appliances installed or enabled:
+- [x] Google Antigravity CLI is ready for Google Family authentication (`agy auth login` using her Google Family account).
+- [x] No personal workstation appliances installed or enabled:
   - No Emacs or language modes
   - No Tmux
   - No GitTree / lazygit
   - No personal SSH setup or key requirements (no SSH keys needed to sync/run)
   - No L5 stores (`~/dabba`) or L6 tool workspaces (`~/tool-workplace`)
-- [ ] App Store apps installed by the user remain completely unmanaged and preserved (`homebrew.onActivation.cleanup = "none"`).
-- [ ] A clear step-by-step bootstrap guide is provided to run scripts from a fresh machine setup to full activation.
+- [x] App Store apps installed by the user remain completely unmanaged and preserved (`homebrew.onActivation.cleanup = "none"`).
+- [x] A clear step-by-step bootstrap guide is provided to run scripts from a fresh machine setup to full activation.
 
 ### Host & Layer Management
-- [ ] Layer 1 (`layers/layer-1-darwin-golchumac.sh`): Native macOS prep that verifies macOS, checks Command Line Tools / curl / git, installs Homebrew if missing, and installs Nix via Determinate Systems installer if missing.
-- [ ] Layer 2 (`layers/layer-2.sh`): Clones or updates `env` repo in `~/env-workplace/env` (supporting HTTPS or existing sync without mandatory SSH keys).
-- [ ] Layer 3 (`layers/layer-3-darwin-golchumac.sh`): Runs `nix-darwin switch --flake .#darwin-golchumac` using `layer-3-common.sh`.
-- [ ] `layer-run`: Supports `--target darwin-golchumac`, running L1, L2, L3 and gracefully skipping private/unneeded L4, L5, L6.
+- [x] Layer 1 (`layers/layer-1-darwin-golchumac.sh`): Native macOS prep that verifies macOS, checks Command Line Tools / curl / git, installs Homebrew if missing, and installs Nix via Determinate Systems installer if missing.
+- [x] Layer 2 (`layers/layer-2.sh`): Clones or updates `env` repo in `~/env-workplace/env` (supporting HTTPS or existing sync without mandatory SSH keys).
+- [x] Layer 3 (`layers/layer-3-darwin-golchumac.sh`): Runs `nix-darwin switch --flake .#darwin-golchumac` using `layer-3-common.sh`.
+- [x] `layer-run`: Supports `--target darwin-golchumac`, running L1, L2, L3 and gracefully skipping private/unneeded L4, L5, L6.
 
 ## Test Strategy
 
@@ -118,6 +116,7 @@ The existing `env` repo supports `mane` (home Ubuntu desktop, hostname `kusibant
 - 2026-11-28: Settled app management strategy: GUI apps (Chrome, VS Code, Raycast) managed via `nix-darwin` Homebrew casks with `cleanup = "none"`, Nix manages system, Alacritty, and Antigravity CLI. Documented easy migration path from Homebrew to Nix.
 - 2026-11-28: Consolidated spec and crossed boundary to dev loop.
 - 2026-11-28: Implemented all tasks across flake.nix, home/home.nix, envKinds/golchumac/, layers/, layer-run, setup-manual-notes.md, and setup-golchumac.md. All gates passed.
+- 2026-11-28: Resolved macOS Bash 3.2 compatibility (removed declare -A and set -u empty-array bug in layer-run). Added HTTPS auto-detection in layer-2.sh and full path fallback in layer-3. Feature closure approved by user.
 
 ## Decision Log
 
