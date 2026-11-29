@@ -59,9 +59,10 @@
     common = import ./envKinds/common.nix { inherit inputs; };
     inherit (common) commonConfiguration linuxCommonConfiguration;
 
-    # Machine-class configurations: kelasa & mane
+    # Machine-class configurations: kelasa & mane & golchumac
     al2KelasaConfiguration = import ./envKinds/kelasa/al2.nix { inherit user; };
     darwinConfiguration = import ./envKinds/kelasa/darwin.nix { inherit self user; };
+    darwinGolchumacConfiguration = import ./envKinds/golchumac/darwin.nix { inherit self user; };
     ubuntuManeConfiguration = ./envKinds/mane/ubuntu.nix;
 
     # Shared module list for headless Amazon Linux kelasa machines (al2 / al2023).
@@ -83,6 +84,25 @@
           home-manager.useUserPackages = true;
           home-manager.backupFileExtension = "bak";
           home-manager.extraSpecialArgs = { envKind = "kelasa"; };
+          users.users.${user} = {
+            name = "${user}";
+            home = "/Users/${user}";
+          };
+          home-manager.users.${user} = import ./home/home.nix;
+        }
+      ];
+    };
+
+    # darwin-golchumac: daughter's MacBook Air (minimal personal macOS)
+    darwinConfigurations.darwin-golchumac = nix-darwin.lib.darwinSystem {
+      modules = [
+        commonConfiguration
+        darwinGolchumacConfiguration
+        home-manager.darwinModules.home-manager {
+          home-manager.useGlobalPkgs = true;
+          home-manager.useUserPackages = true;
+          home-manager.backupFileExtension = "bak";
+          home-manager.extraSpecialArgs = { envKind = "golchumac"; };
           users.users.${user} = {
             name = "${user}";
             home = "/Users/${user}";

@@ -69,12 +69,13 @@ declare -A LAYER_POINTER=(
 # Supported --target values, shown in --help. Order is presentation
 # order; descriptions are <envKind> · <OS>. These mirror the flake.nix
 # attribute names.
-SUPPORTED_TARGETS=(ubuntu-mane al2-kelasa al2023-kelasa darwin-kelasa)
+SUPPORTED_TARGETS=(ubuntu-mane al2-kelasa al2023-kelasa darwin-kelasa darwin-golchumac)
 declare -A TARGET_DESC=(
     [ubuntu-mane]="personal · Ubuntu"
     [al2-kelasa]="work · Amazon Linux 2"
     [al2023-kelasa]="work · Amazon Linux 2023"
     [darwin-kelasa]="work · macOS"
+    [darwin-golchumac]="family · macOS"
 )
 
 # Self dir (env repo root: this script ships at the repo root).
@@ -201,10 +202,18 @@ resolve_layer() {
         2)  pub="$SELF_DIR/layers/layer-2.sh" ;;
         3)  pub="$SELF_DIR/layers/layer-3-$TARGET.sh" ;;
         4)  [[ -n "$REPO" ]] && priv="$REPO/desktop-layers/layer-4-$ENVKIND.sh" ;;
-        5)  pub="$SELF_DIR/layers/layer-5.sh"
-            [[ -n "$REPO" ]] && priv="$REPO/desktop-layers/layer-5.sh" ;;
-        6)  pub="$SELF_DIR/layers/layer-6.sh"
-            [[ -n "$REPO" ]] && priv="$REPO/desktop-layers/layer-6.sh" ;;
+        5)  if [[ "$ENVKIND" != "golchumac" ]]; then
+                pub="$SELF_DIR/layers/layer-5.sh"
+                [[ -n "$REPO" ]] && priv="$REPO/desktop-layers/layer-5.sh"
+            else
+                RESOLVE_NOTE="L5 (stores) excluded for $ENVKIND"
+            fi ;;
+        6)  if [[ "$ENVKIND" != "golchumac" ]]; then
+                pub="$SELF_DIR/layers/layer-6.sh"
+                [[ -n "$REPO" ]] && priv="$REPO/desktop-layers/layer-6.sh"
+            else
+                RESOLVE_NOTE="L6 (tools) excluded for $ENVKIND"
+            fi ;;
     esac
 
     # Prefer the private half when present: for both-repo layers it

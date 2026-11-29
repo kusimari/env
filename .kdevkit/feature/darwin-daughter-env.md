@@ -11,14 +11,15 @@ Add a new minimal macOS environment kind `golchumac` and machine target `darwin-
 
 ## Handoff
 
-- **Stage:** dev
-- **Ready for:** implementation of darwin-golchumac target, layers, home.nix guards, and bootstrap guide
-- **Carry forward:** Target is `darwin-golchumac` (platform `darwin`, envKind `golchumac`, machine hostname `golchumac`). GUI apps (Chrome, VS Code, Raycast) are declared via `homebrew.casks` in `envKinds/golchumac/darwin.nix` with `cleanup = "none"`, so App Store apps and manual installs are never wiped. Nix manages `alacritty` and `google-antigravity-cli`. Developer appliances (Emacs, Tmux, GitTree, SSH keys, L5/L6) are excluded for `golchumac`.
-- **Deliberately left:** Heavy developer tools, personal dotfiles, and automated App Store management omitted by design.
+- **Stage:** review
+- **Ready for:** human review and bootstrap verification on MacBook Air
+- **Carry forward:** Target is `darwin-golchumac` (platform `darwin`, envKind `golchumac`, hostname `golchumac`). Complete step-by-step bootstrap guide is in `setup-golchumac.md`. L1, L2 (HTTPS support), L3, and `layer-run` tested.
+- **Deliberately left:** Developer appliances (Emacs, Tmux, GitTree, SSH keys, L5/L6) excluded for `golchumac`.
 
 ### Crossings
 - planning → planning · INITIAL
 - planning → dev
+- dev → review
 
 ## Requirements
 
@@ -98,17 +99,17 @@ The existing `env` repo supports `mane` (home Ubuntu desktop, hostname `kusibant
 
 ## Implementation Plan
 
-- [ ] Add `envKinds/golchumac/darwin.nix` (macOS system settings, hostname `golchumac`, Touch ID sudo, Homebrew casks for Chrome, VS Code, Raycast with cleanup=none)
-- [ ] Add `envKinds/golchumac/home.nix` (Antigravity CLI)
-- [ ] Update `home/home.nix` to conditionally exclude developer appliances (Emacs, Tmux, GitTree, SSH keys, heavy dev CLI tools) for `envKind == "golchumac"`
-- [ ] Declare `darwinConfigurations.darwin-golchumac` in `flake.nix`
-- [ ] Add `layers/layer-1-darwin-golchumac.sh` (Host Genesis for macOS: installs Homebrew and Determinate Nix)
-- [ ] Add `layers/layer-3-darwin-golchumac.sh` (The Environment Setup for darwin-golchumac)
-- [ ] Update `layers/layer-2.sh` to allow HTTPS clone / skip SSH requirement when SSH is unreachable or not configured
-- [ ] Register `darwin-golchumac` in `layer-run` `SUPPORTED_TARGETS`
-- [ ] Update `setup-manual-notes.md` with instructions for Google Family `agy` authentication
-- [ ] Provide step-by-step bootstrap guide for the daughter's MacBook Air
-- [ ] Run Test Gate checks (`nix flake check`, `bash -n`, `shellcheck`, `test-flake.sh`, `layer-run --dry-run`)
+- [x] Add `envKinds/golchumac/darwin.nix` (macOS system settings, hostname `golchumac`, Touch ID sudo, Homebrew casks for Chrome, VS Code, Raycast with cleanup=none)
+- [x] Add `envKinds/golchumac/home.nix` (Antigravity CLI)
+- [x] Update `home/home.nix` to conditionally exclude developer appliances (Emacs, Tmux, GitTree, SSH keys, heavy dev CLI tools) for `envKind == "golchumac"`
+- [x] Declare `darwinConfigurations.darwin-golchumac` in `flake.nix`
+- [x] Add `layers/layer-1-darwin-golchumac.sh` (Host Genesis for macOS: installs Homebrew and Determinate Nix)
+- [x] Add `layers/layer-3-darwin-golchumac.sh` (The Environment Setup for darwin-golchumac)
+- [x] Update `layers/layer-2.sh` to allow HTTPS clone / skip SSH requirement when SSH is unreachable or not configured
+- [x] Register `darwin-golchumac` in `layer-run` `SUPPORTED_TARGETS`
+- [x] Update `setup-manual-notes.md` with instructions for Google Family `agy` authentication
+- [x] Provide step-by-step bootstrap guide for the daughter's MacBook Air (`setup-golchumac.md`)
+- [x] Run Test Gate checks (`nix flake check`, `bash -n`, `shellcheck`, `test-flake.sh`, `layer-run --dry-run`)
 
 ## Session Log
 
@@ -116,6 +117,7 @@ The existing `env` repo supports `mane` (home Ubuntu desktop, hostname `kusibant
 - 2026-11-28: Clarified requirements with user: target is `darwin-golchumac` (hostname `golchumac`), minimal shell with Alacritty, no SSH keys needed.
 - 2026-11-28: Settled app management strategy: GUI apps (Chrome, VS Code, Raycast) managed via `nix-darwin` Homebrew casks with `cleanup = "none"`, Nix manages system, Alacritty, and Antigravity CLI. Documented easy migration path from Homebrew to Nix.
 - 2026-11-28: Consolidated spec and crossed boundary to dev loop.
+- 2026-11-28: Implemented all tasks across flake.nix, home/home.nix, envKinds/golchumac/, layers/, layer-run, setup-manual-notes.md, and setup-golchumac.md. All gates passed.
 
 ## Decision Log
 
