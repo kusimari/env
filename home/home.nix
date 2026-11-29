@@ -16,8 +16,10 @@ in
   # Edit envKinds/<envKind>/home.nix to add tier-3 (env-specific) packages.
   imports = [
     ../gittree/gittree-module.nix
-    ../tmux/tmux.nix
     ../envKinds/${envKind}/home.nix
+  ]
+  ++ lib.optionals (envKind != "golchumac") [
+    ../tmux/tmux.nix
     ./ssh-setup.nix
     ./emacs.nix
   ];
@@ -31,7 +33,7 @@ in
   programs.home-manager.enable = true;
 
   home.sessionVariables = {
-    EDITOR = "emacs";
+    EDITOR = if envKind == "golchumac" then "nano" else "emacs";
   };
 
   # https://github.com/nix-community/home-manager/issues/1341#issuecomment-2049723843
@@ -45,15 +47,16 @@ in
     git
     htop
 
-    rclone
-    exiftool
-
-    gh
-
     # Terminal utilities
     ripgrep  # fast regex search across files (rg), also used by emacs consult
     fd       # fast file finder, also used by emacs consult
     jq       # JSON processor, used by rclone-env backends
+  ]
+  # Developer appliances — not installed on minimal family machines (golchumac)
+  ++ lib.optionals (envKind != "golchumac") [
+    rclone
+    exiftool
+    gh
     shellcheck  # bash linter; required by the kdevkit Test Gate
 
     # Global manager only; workspaces pin their own runtimes (project.md).
@@ -68,8 +71,8 @@ in
     # nix-init: init a nix flake with direnv in the current directory
     (pkgs.writeShellScriptBin "nix-init" (builtins.readFile ../nix-init/nix-init.sh))
   ]
-  # Tier 2 — wanted on every env but not installable via nix on some envs.
-  ++ lib.optionals (envKind != "kelasa") [
+  # Tier 2 — wanted on every dev env but not installable via nix on some envs.
+  ++ lib.optionals (envKind != "kelasa" && envKind != "golchumac") [
     # kelasa envs provide claude through their own post-install tooling.
     claude-code
   ];
@@ -150,7 +153,7 @@ in
     '' + sourcePostNixRc;
     oh-my-zsh = {
       enable = true;
-      plugins = [ "direnv" "tmux" ];
+      plugins = if envKind == "golchumac" then [ "direnv" ] else [ "direnv" "tmux" ];
       theme = "robbyrussell";
     };
   };
@@ -219,15 +222,17 @@ in
 
   # Terminal UI for git - installs lazygit with delta and custom config
   programs.gittree = {
-    enable = true;
+    enable = envKind != "golchumac";
     commandName = "lg";
   };
 
   # zsh completions — placed in ~/.zfunc which is in fpath (see initContent above)
   # Generated at build time to avoid runtime permission issues with system completion dirs
-  home.file.".zfunc/_rclone".source = pkgs.runCommand "_rclone" {} ''
-    ${pkgs.rclone}/bin/rclone completion zsh $out
-  '';
-  home.file.".zfunc/_rclone-env".source = ../rclone-env/_rclone-env;
+  home.file = lib.mkIf (envKind != "golchumac") {
+    ".zfunc/_rclone".source = pkgs.runCommand "_rclone" {} ''
+      ${pkgs.rclone}/bin/rclone completion zsh $out
+    '';
+    ".zfunc/_rclone-env".source = ../rclone-env/_rclone-env;
+  };
 
 }

@@ -53,7 +53,7 @@ orthogonal axes name it; layer scripts and flake keys derive from them:
 
 | Term | Values | Meaning |
 |---|---|---|
-| **envKind** | `mane` · `kelasa` | machine class — personal (`mane`) vs work (`kelasa`). Drives git identity, what's installed, the L4 post-nix split. |
+| **envKind** | `mane` · `kelasa` · `golchumac` | machine class — personal (`mane`), work (`kelasa`), family minimal (`golchumac`). Drives git identity, what's installed, the L4 post-nix split. |
 | **platform** | `ubuntu` · `al2` · `al2023` · `darwin` | the operating system. |
 | **target** | `<platform>-<envKind>` | the full machine key = the `flake.nix` attribute name. Fully specifies a machine. `envKind` is the suffix after the last `-`. |
 
@@ -63,6 +63,7 @@ orthogonal axes name it; layer scripts and flake keys derive from them:
 | `al2-kelasa` | `kelasa` | `al2` | `flake.nix` `homeConfigurations.al2-kelasa` | Work Amazon Linux 2 (headless SSH). |
 | `al2023-kelasa` | `kelasa` | `al2023` | `flake.nix` `homeConfigurations.al2023-kelasa` | Work Amazon Linux 2023 (headless SSH). |
 | `darwin-kelasa` | `kelasa` | `darwin` | `flake.nix` `darwinConfigurations.darwin-kelasa` | Work macOS. |
+| `darwin-golchumac` | `golchumac` | `darwin` | `flake.nix` `darwinConfigurations.darwin-golchumac` | Daughter's MacBook Air (hostname `golchumac`), minimal (Chrome, VS Code, Raycast, Alacritty, Antigravity CLI). |
 
 `flake.nix` passes `envKind` (the short string) into home-manager via
 `extraSpecialArgs`; code elsewhere tests `envKind`. The full `target`
@@ -369,20 +370,25 @@ env/
 │   ├── mane/
 │   │   ├── ubuntu.nix     # ubuntu-mane graphical desktop (chrome, rofi, wrapped digikam, libheif)
 │   │   └── home.nix       # tier-3 packages for mane (tailscale, antigravity)
+│   ├── golchumac/
+│   │   ├── darwin.nix     # darwin-golchumac system configuration (Touch ID sudo, homebrew casks: chrome, vscode, raycast)
+│   │   └── home.nix       # tier-3 packages for golchumac (antigravity)
 │   └── kelasa/
 │       ├── al2.nix        # AL2 / AL2023 headless configuration
 │       ├── darwin.nix     # darwin-kelasa system configuration
 │       └── home.nix       # tier-3 packages for kelasa (bubblewrap, nix.conf)
 │
-├── layers/                # Every layer script for the public side: L1 (ubuntu-mane) + L2 + L3 + L5 + L6, plus L1/L3 helpers
+├── layers/                # Every layer script for the public side: L1 (ubuntu-mane, darwin-golchumac) + L2 + L3 + L5 + L6, plus L1/L3 helpers
 │   ├── layer-1-ubuntu-mane.sh        # L1 for the ubuntu-mane target (public; kelasa L1 is private)
-│   ├── layer-2.sh                    # L2 — clone env
+│   ├── layer-1-darwin-golchumac.sh   # L1 for darwin-golchumac (public; Xcode tools, Homebrew, Determinate Nix)
+│   ├── layer-2.sh                    # L2 — clone env (--https support)
 │   ├── layer-3-ubuntu-mane.sh        # L3 for ubuntu-mane
 │   ├── layer-3-ubuntu-mane-debloat.sh # Sub-script: debloats host Ubuntu bloat post-switch
 │   ├── layer-ubuntu-mane-host-prep.sh # Sub-script: shared host hardware/OS prep for L1 and L3
 │   ├── layer-3-al2-kelasa.sh         # L3 for AL2
 │   ├── layer-3-al2023-kelasa.sh      # L3 for AL2023
-│   ├── layer-3-darwin-kelasa.sh      # L3 for darwin
+│   ├── layer-3-darwin-kelasa.sh      # L3 for darwin-kelasa
+│   ├── layer-3-darwin-golchumac.sh   # L3 for darwin-golchumac
 │   ├── layer-3-common.sh             # shared body sourced by every L3 envKind script
 │   ├── layer-3-post-nix-common.sh    # L3 tail — universal non-nixable post-nix nudges
 │   ├── layer-5.sh                    # L5 (public): stores, get-only — inline store clone/fetch blocks

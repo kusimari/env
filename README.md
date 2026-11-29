@@ -10,7 +10,7 @@ Linux (2 / 2023). One flake, several envKinds.
 A machine is named on two orthogonal axes, referenced throughout this
 README and the layer scripts:
 
-- **envKind** — `mane` (home, personal) or `kelasa` (work). Drives git
+- **envKind** — `mane` (home, personal), `golchumac` (family minimal), or `kelasa` (work). Drives git
   identity, what's installed, and the L4 post-nix split. Passed into
   home-manager via `flake.nix`; code tests this string.
 - **platform** — the OS: `ubuntu`, `al2`, `al2023`, `darwin`.

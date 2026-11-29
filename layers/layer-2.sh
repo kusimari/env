@@ -16,6 +16,7 @@
 #                        On re-run: switches to it if the clone is on
 #                        a different branch. Fails if the working
 #                        tree has uncommitted changes.
+#   --https              Clone or fetch via HTTPS (no SSH keys required).
 #   --dry-run            Log planned actions; make no changes.
 #   --help, -h           Show this header and exit.
 # END-USAGE
@@ -31,6 +32,7 @@ DEFAULT_KEY="$HOME/.ssh/id_ed25519"
 # ── Defaults ─────────────────────────────────────────────────────────
 DRY_RUN=0
 ENV_BRANCH=""
+USE_HTTPS=0
 
 log()  { printf '==> %s\n' "$*"; }
 warn() { printf '!!! %s\n' "$*" >&2; }
@@ -56,11 +58,17 @@ while [[ $# -gt 0 ]]; do
         --env-branch)     [[ $# -ge 2 ]] || die "--env-branch requires a name"
                           ENV_BRANCH="$2";      shift 2 ;;
         --env-branch=*)   ENV_BRANCH="${1#*=}"; shift   ;;
+        --https)          USE_HTTPS=1; shift ;;
         --dry-run)        DRY_RUN=1; shift ;;
         --help|-h)        usage; exit 0 ;;
         *) die "Unknown argument: $1 (use --help)" ;;
     esac
 done
+
+if (( USE_HTTPS )) || [[ "${ENVKIND:-}" = "golchumac" ]]; then
+    USE_HTTPS=1
+    ENV_REPO="https://github.com/kusimari/env.git"
+fi
 
 # ── Steps ────────────────────────────────────────────────────────────
 
@@ -74,6 +82,34 @@ ensure_workspace() {
 }
 
 ensure_github_ssh() {
+    if (( USE_HTTPS )); then
+        log "Using HTTPS for env repo (no SSH keys required)"
+        return
+    fi
+
+    local script_repo
+    script_repo="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+    if [[ -d "$ENV_CLONE/.git" ]]; then
+        local remote_url
+        remote_url="$(git -C "$ENV_CLONE" remote get-url origin 2>/dev/null || true)"
+        if [[ "$remote_url" = https://* || "$remote_url" = https:* ]]; then
+            log "Existing checkout uses HTTPS; skipping GitHub SSH check"
+            USE_HTTPS=1
+            ENV_REPO="https://github.com/kusimari/env.git"
+            return
+        fi
+    elif [[ -d "$script_repo/.git" ]]; then
+        local remote_url
+        remote_url="$(git -C "$script_repo" remote get-url origin 2>/dev/null || true)"
+        if [[ "$remote_url" = https://* || "$remote_url" = https:* ]]; then
+            log "Current checkout ($script_repo) uses HTTPS; skipping GitHub SSH check"
+            ENV_CLONE="$script_repo"
+            USE_HTTPS=1
+            ENV_REPO="https://github.com/kusimari/env.git"
+            return
+        fi
+    fi
+
     if GIT_SSH_COMMAND="ssh -o BatchMode=yes -o ControlPath=none" \
         git ls-remote "$ENV_REPO" HEAD >/dev/null 2>&1; then
         log "GitHub SSH reachable"
@@ -81,6 +117,14 @@ ensure_github_ssh() {
     fi
 
     warn "GitHub SSH not reachable"
+    # If the public HTTPS endpoint is reachable, fall back to HTTPS seamlessly
+    # rather than forcing SSH key setup (ideal for read-only / family machines).
+    if git ls-remote "https://github.com/kusimari/env.git" HEAD >/dev/null 2>&1; then
+        log "Public env repo reachable via HTTPS; falling back to HTTPS (no SSH required)"
+        USE_HTTPS=1
+        ENV_REPO="https://github.com/kusimari/env.git"
+        return
+    fi
     if (( DRY_RUN )); then
         log "Dry-run: would generate SSH key and prompt for GitHub registration"
         return

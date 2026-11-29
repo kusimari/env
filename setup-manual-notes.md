@@ -16,3 +16,19 @@ or anything else — by hand under `~/dabba/`, under any name. Two options:
 - **client installable + symlink**: install/sign in to the vendor
   client, then `ln -s <client-mount-path> ~/dabba/<name>` (e.g. macOS
   OneDrive under `~/Library/CloudStorage/OneDrive-<tenant>`).
+
+## Antigravity (`agy`) Google Family Authentication
+
+On `golchumac`, the Google Antigravity CLI (`agy`) is installed via Nix.
+To authenticate with her Google Family account:
+
+1. Open Terminal or Alacritty.
+2. Run:
+   ```bash
+   agy auth login
+   ```
+3. Complete the Google browser login using her Google account (added as family in Google).
+4. Verify authentication status:
+   ```bash
+   agy status
+   ```

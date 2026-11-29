@@ -39,6 +39,9 @@ pn_prime_path() {
 # automatable part ourselves (invoke `gh auth login`), then let the
 # user complete the manual step (paste the device code) interactively.
 pn_ensure_gh_auth() {
+    if [[ "${SKIP_GH_AUTH:-0}" = "1" || "${ENVKIND:-}" = "golchumac" ]]; then
+        return 0
+    fi
     if ! command -v gh >/dev/null 2>&1; then
         pn_warn "gh not on PATH yet; skipping auth check (re-run this script after the next shell opens)"
         return 0
