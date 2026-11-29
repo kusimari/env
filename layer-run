@@ -39,7 +39,7 @@ set -uo pipefail
 # Per layer: purpose, scope (public|private|both), and resolution. L0/L7
 # carry an empty scope and a pointer — present for --help, not runnable.
 LAYER_NUMS=(0 1 2 3 4 5 6 7)
-declare -A LAYER_PURPOSE=(
+LAYER_PURPOSE=(
     [0]="Curl Bootstrap (pre-clone)"
     [1]="Host Genesis"
     [2]="Env Repo Genesis"
@@ -49,7 +49,7 @@ declare -A LAYER_PURPOSE=(
     [6]="Tools"
     [7]="Projects"
 )
-declare -A LAYER_SCOPE=(
+LAYER_SCOPE=(
     [0]="" [1]="both" [2]="public" [3]="public"
     [4]="private" [5]="both" [6]="both" [7]=""
 )
@@ -57,11 +57,11 @@ declare -A LAYER_SCOPE=(
 # --dry-run to it would run a real home-manager/nix-darwin switch. For
 # non-capable layers, --dry-run mode announces and skips invocation
 # rather than running them for real.
-declare -A LAYER_DRYRUN=(
+LAYER_DRYRUN=(
     [1]=1 [2]=1 [3]=0 [4]=1 [5]=1 [6]=1
 )
 # Pointer shown when a non-runnable layer (L0/L7) is requested.
-declare -A LAYER_POINTER=(
+LAYER_POINTER=(
     [0]="L0 is the curl bootstrap — run it before cloning, not via layer-run"
     [7]="L7 is per-project — run 'workplace-setup.sh' from inside ~/workplace/<project>"
 )
@@ -70,13 +70,16 @@ declare -A LAYER_POINTER=(
 # order; descriptions are <envKind> · <OS>. These mirror the flake.nix
 # attribute names.
 SUPPORTED_TARGETS=(ubuntu-mane al2-kelasa al2023-kelasa darwin-kelasa darwin-golchumac)
-declare -A TARGET_DESC=(
-    [ubuntu-mane]="personal · Ubuntu"
-    [al2-kelasa]="work · Amazon Linux 2"
-    [al2023-kelasa]="work · Amazon Linux 2023"
-    [darwin-kelasa]="work · macOS"
-    [darwin-golchumac]="family · macOS"
-)
+target_desc() {
+    case "$1" in
+        ubuntu-mane)       echo "personal · Ubuntu" ;;
+        al2-kelasa)        echo "work · Amazon Linux 2" ;;
+        al2023-kelasa)     echo "work · Amazon Linux 2023" ;;
+        darwin-kelasa)     echo "work · macOS" ;;
+        darwin-golchumac)  echo "family · macOS" ;;
+        *)                 echo "" ;;
+    esac
+}
 
 # Self dir (env repo root: this script ships at the repo root).
 SELF_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -109,7 +112,7 @@ usage() {
 
     printf '  --target <target>   Required. Which machine to build for:\n'
     for t in "${SUPPORTED_TARGETS[@]}"; do
-        printf '                        %-16s %s\n' "$t" "${TARGET_DESC[$t]}"
+        printf '                        %-16s %s\n' "$t" "$(target_desc "$t")"
     done
 
     printf '  --repo <path>       Optional. Path to the envKind-specific companion repo\n'
@@ -167,7 +170,7 @@ elif [[ -z "${LAYER_LIST//[, ]/}" ]]; then
 else
     # Split on commas; validate each is a runnable layer number.
     IFS=',' read -r -a _req <<< "$LAYER_LIST"
-    declare -A _seen=()
+    _seen=()
     for tok in "${_req[@]}"; do
         tok="${tok// /}"
         [[ -n "$tok" ]] || continue
@@ -177,7 +180,7 @@ else
         fi
         [[ -n "${LAYER_PURPOSE[$tok]:-}" && -n "${LAYER_SCOPE[$tok]}" ]] \
             || die "--layer: unknown layer L$tok (runnable: 1–6)"
-        _seen[$tok]=1
+        _seen[tok]=1
     done
     # Ascending order from the canonical sequence.
     for n in "${LAYER_NUMS[@]}"; do
